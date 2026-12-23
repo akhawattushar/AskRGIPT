@@ -1,68 +1,111 @@
-# 🎓 AskRGIPT - AI Assistant for RGIPT Students
+# AskRGIPT — AI Assistant for RGIPT Students
 
-Your intelligent companion for all RGIPT-related queries using advanced RAG (Retrieval-Augmented Generation) technology.
+AskRGIPT is a student-built question-answering interface focused on information about the Rajiv Gandhi Institute of Petroleum Technology (RGIPT).
 
-![AskRGIPT Demo](screenshots/demo.png)
+> **Project status:** The React frontend is configured to call the Hugging Face Space `akhawattushar/askrgipt`. The repository also contains a separate FastAPI/RAG backend. These are distinct implementations; the React frontend currently connects to the Gradio Space, not to the FastAPI backend.
 
-**Live Demo:** [Coming Soon]
+## Live interface
 
----
+[Open AskRGIPT on Hugging Face](https://huggingface.co/spaces/akhawattushar/askrgipt)
 
-## ✨ Features
+The frontend's Gradio client connects to that Space and calls its `/predict` endpoint. Availability depends on the Space being deployed and awake.
 
-- 🤖 **Smart AI Responses** - Powered by Groq LLM (Llama 3.1 70B)
-- 🌐 **Real-time Web Scraping** - Always current RGIPT official info
-- 📚 **Multi-source Knowledge** - Official RGIPT pages + documents
-- 🎨 **Beautiful UI** - Modern gradient chat interface
-- 📜 **Query History** - Track and revisit your questions
-- ⚡ **Fast & Accurate** - Hybrid RAG architecture
-- 🔍 **Multi-format Support** - Handles PDF, DOCX, and TXT files
+## Current frontend
 
----
+- React application built with Create React App.
+- Chat interface with Markdown-rendered responses.
+- Example questions for common RGIPT topics.
+- Recent question history stored locally in the browser (up to 20 entries).
+- The frontend connects to the Gradio Space using `@gradio/client`.
 
-## 🎯 What Can AskRGIPT Answer?
+### Run the frontend locally
 
-AskRGIPT provides detailed, accurate answers about:
+Requirements: Node.js and npm.
 
-- 📖 **Library hours & facilities** - Operational hours (10 AM - 12 midnight!), resources, digital libraries
-- 🎓 **Admission requirements** - Eligibility, application process, entrance exams
-- 🏢 **Hostel information** - Facilities, allocation, rules
-- 📝 **Examination rules** - Schedules, guidelines, policies
-- 💰 **Fee structure** - Tuition, hostel fees, payment deadlines
-- 🎯 **Academic programs** - Courses offered, curriculum details
+```bash
+cd frontend
+npm install
+npm start
+```
 
----
+The frontend expects the Hugging Face Space configured in `frontend/src/Chatbot.jsx`. It does not require a local backend when that Space is available.
 
-## 🛠️ Tech Stack
+## Gradio backend used by the live frontend
 
-### Backend
-- **FastAPI** `0.115.4` - Modern Python web framework
-- **ChromaDB** `0.5.15` - Vector database for semantic search
-- **Sentence Transformers** `3.2.1` - Document embeddings (all-MiniLM-L6-v2)
-- **Groq API** `0.11.0` - Lightning-fast LLM inference (Llama 3.1 70B)
-- **BeautifulSoup4** `4.12.3` - Web scraping official RGIPT pages
-- **DuckDuckGo Search** `6.3.5` - Web search integration
-- **PyPDF2** `3.0.1` - PDF document processing
-- **python-docx** `1.2.0` - Word document processing
+The root-level `app.py` defines a Gradio interface and calls the Groq API through the OpenAI-compatible Python client.
 
-### Frontend
-- **React** `18.3.1` - Modern UI framework
-- **React Markdown** `9.0.1` - Beautiful formatted responses
-- **CSS3** - Custom gradient design with animations
-- **LocalStorage** - Query history persistence
+### Run locally
 
----
+Requirements: Python and a Groq API key.
 
-## 📦 Installation
+```bash
+python -m venv .venv
+# Windows
+.venv\\Scripts\\activate
+# macOS/Linux
+source .venv/bin/activate
 
-### Prerequisites
-- Python 3.9+
-- Node.js 18+
-- 4GB RAM minimum
-- Groq API Key ([Get it free](https://console.groq.com))
+python -m pip install -r requirements.txt
+```
 
----
+Set `GROQ_API_KEY` in your environment, then run:
 
-### Backend Setup
+```bash
+python app.py
+```
 
-1. **Clone the repository**
+The Gradio app listens on port `7860`. Do not commit API keys or place them in frontend code.
+
+## Separate FastAPI / retrieval prototype
+
+The `backend/` directory contains another implementation:
+
+- FastAPI endpoints, including `POST /query` and `GET /health`.
+- ChromaDB persistent vector storage.
+- Sentence-Transformers embeddings.
+- Groq-powered response generation and a DuckDuckGo search helper.
+- PDF/DOCX document-processing utilities.
+
+This backend is separate from the Gradio Space integration used by the current React frontend. Its retrieval, data freshness, and deployment configuration should be validated before presenting it as the active production path.
+
+To install its dependencies:
+
+```bash
+cd backend
+python -m pip install -r requirements.txt
+```
+
+The FastAPI entry point is `backend/main.py`. It expects a configured `GROQ_API_KEY` and a usable local vector-store directory. The repository's current data and vector-store setup may need to be rebuilt for a fresh environment; see `DEPLOYMENT.md` before attempting deployment.
+
+## Technology
+
+| Component | Technologies |
+|---|---|
+| Frontend | React, JavaScript, React Markdown, Gradio Client |
+| Live Gradio app | Python, Gradio, OpenAI-compatible client, Groq API |
+| Separate retrieval backend | FastAPI, ChromaDB, Sentence Transformers, Groq, DuckDuckGo Search |
+| Document processing | PyPDF2, python-docx |
+
+## Accuracy and limitations
+
+- This is an independent student project, not an official RGIPT service.
+- Information about fees, hostel rules, admissions, placements, and schedules can change. Verify important decisions against current RGIPT notices and official sources.
+- The root Gradio app contains a small, manually written RGIPT facts dictionary and generates responses with an LLM. It should not be described as a verified live institutional database.
+- The separate FastAPI backend includes retrieval and web-search code, but that does not mean every response is guaranteed current or authoritative.
+- Do not rely on generated answers as the sole source for official academic, financial, admission, or administrative decisions.
+
+## Repository layout
+
+```text
+AskRGIPT/
+├── app.py                 # Gradio app used by the Hugging Face Space
+├── requirements.txt       # Root Gradio app dependencies
+├── frontend/              # React chat interface
+├── backend/               # Separate FastAPI and retrieval prototype
+├── populate_vector_store.py
+└── DEPLOYMENT.md
+```
+
+## Contributing
+
+Improvements to source attribution, document freshness, retrieval evaluation, security, and deployment reproducibility are welcome. Keep credentials in environment variables and never commit `.env` files or API keys.
